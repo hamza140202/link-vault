@@ -108,11 +108,15 @@ jobs:
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
             sleep 8
             # Seed the vault through the real share-sheet entry point so the captures show a
-            # populated app rather than an empty state.
-            for u in "https://github.com/hamza140202/link-vault" "https://huggingface.co/google/gemma-2-2b" "https://www.youtube.com/watch?v=dQw4w9WgXcQ" "https://kotlinlang.org/docs/coroutines-overview.html"; do
-              adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "$u" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity > /dev/null
-              sleep 2
-            done
+            # populated app rather than an empty state. Each line is independent: a seeding
+            # failure must not fail the run.
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://github.com/hamza140202/link-vault" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://huggingface.co/google/gemma-2-2b" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=dQw4w9WgXcQ" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://kotlinlang.org/docs/coroutines-overview.html" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
             sleep 6
             adb shell am force-stop com.momostack.app.debug
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
