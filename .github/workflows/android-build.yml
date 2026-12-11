@@ -132,6 +132,13 @@ jobs:
             adb shell input tap 960 1770
             sleep 4
             adb exec-out screencap -p > shots/05-settings.png
+            # Prove the bottom bar holds at 360dp, the narrowest width Play reviewers use.
+            adb shell wm density 480
+            sleep 3
+            adb shell input tap 115 1770
+            sleep 3
+            adb exec-out screencap -p > shots/06-nav-360dp.png
+            adb shell wm density reset
             adb shell pidof com.momostack.app.debug
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
 
