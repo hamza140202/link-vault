@@ -14,3 +14,10 @@
 output-metadata.json
 build-output/
 output-*/
+
+# Signing material never belongs in the repo
+keystore.properties
+keystore/*.keystore
+keystore/*.jks
+*.jks
+*.keystore

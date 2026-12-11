@@ -14,8 +14,8 @@ android {
         applicationId = "com.momostack.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 24
-        versionName = "1.0.15-rc1"
+        versionCode = 25
+        versionName = "1.0.16"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -28,10 +28,19 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file("${rootDir}/keystore/release.keystore")
-            storePassword = "momostack_keystore_pass_2026"
-            keyAlias = "momostack"
-            keyPassword = "momostack_keystore_pass_2026"
+            // Signing material lives outside the repo: set the env vars (CI secrets)
+            // or put the values in keystore.properties at the repo root, which is gitignored.
+            val propsFile = rootProject.file("keystore.properties")
+            val props = java.util.Properties().apply {
+                if (propsFile.exists()) propsFile.inputStream().use { load(it) }
+            }
+            fun setting(key: String, env: String, fallback: String? = null): String =
+                System.getenv(env) ?: props.getProperty(key) ?: fallback
+                    ?: error("Release signing needs $env or $key in keystore.properties")
+            storeFile = file(setting("storeFile", "MOMOSTACK_KEYSTORE_PATH", "keystore/release.keystore"))
+            storePassword = setting("storePassword", "MOMOSTACK_STORE_PASSWORD")
+            keyAlias = setting("keyAlias", "MOMOSTACK_KEY_ALIAS", "momostack")
+            keyPassword = setting("keyPassword", "MOMOSTACK_KEY_PASSWORD")
         }
     }
 
@@ -48,7 +57,6 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
-            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
