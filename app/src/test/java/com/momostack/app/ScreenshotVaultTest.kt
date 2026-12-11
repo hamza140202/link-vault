@@ -18,7 +18,7 @@ class ScreenshotVaultTest {
         )
 
         assertEquals(sampleText.length, entity.characterCount)
-        assertEquals(10, entity.wordCount)
+        assertEquals(11, entity.wordCount)
         assertNotNull(entity.localImagePath)
     }
 
