@@ -2,6 +2,8 @@
 
 > **Capture anything → Save it instantly → Automatically organize it → Return to it later.**
 
+The repository is named `link-vault`, from the project's working name. The product is MomoStack.
+
 MomoStack is a high-performance, local-first Android capture system and library built with Jetpack Compose, Material 3, AndroidX Room SQLite, WorkManager, and Google ML Kit On-Device Text Recognition.
 
 ---
