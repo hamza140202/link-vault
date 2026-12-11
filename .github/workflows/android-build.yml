@@ -100,33 +100,38 @@ jobs:
           api-level: 30
           target: default
           arch: x86_64
+          profile: pixel_2
           disable-animations: true
           script: |
             set -e
             adb install -r apk/momostack-debug.apk
-            # Play phone screenshots are 9:16; the default emulator display is taller than that.
-            adb shell wm size 1080x1920
-            adb shell wm density 420
-            sleep 2
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
-            sleep 10
+            sleep 8
+            # Seed the vault through the real share-sheet entry point so the captures show a
+            # populated app rather than an empty state.
+            for u in "https://github.com/hamza140202/link-vault" "https://huggingface.co/google/gemma-2-2b" "https://www.youtube.com/watch?v=dQw4w9WgXcQ" "https://kotlinlang.org/docs/coroutines-overview.html"; do
+              adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "$u" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity > /dev/null
+              sleep 2
+            done
+            sleep 6
+            adb shell am force-stop com.momostack.app.debug
+            adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
+            sleep 8
             mkdir -p shots
             adb exec-out screencap -p > shots/01-home.png
             adb shell input swipe 540 1400 540 600 400
             sleep 3
             adb exec-out screencap -p > shots/02-home-scrolled.png
             # Bottom navigation: four tabs across 1080px, centres at 135/405/675/945.
-            adb shell input tap 405 1840
+            adb shell input tap 320 1770
             sleep 4
             adb exec-out screencap -p > shots/03-categories.png
-            adb shell input tap 675 1840
+            adb shell input tap 760 1770
             sleep 4
             adb exec-out screencap -p > shots/04-notes.png
-            adb shell input tap 945 1840
+            adb shell input tap 960 1770
             sleep 4
             adb exec-out screencap -p > shots/05-settings.png
-            adb shell wm size reset
-            adb shell wm density reset
             adb shell pidof com.momostack.app.debug
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
 
