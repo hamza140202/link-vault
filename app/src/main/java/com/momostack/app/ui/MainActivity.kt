@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,11 +94,21 @@ enum class MainTab {
 class MainActivity : ComponentActivity() {
 
     private val viewModel: VaultViewModel by viewModels()
+    private var initialReaderItem by mutableStateOf<LinkItem?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Production Security Check: Log warning if environment exhibits tampering or active debugger
+        if (com.momostack.app.util.SecurityGuard.isDebuggerActive()) {
+            android.util.Log.w("MainActivity", "Warning: Application is running under an active debugging environment.")
+        }
+        if (com.momostack.app.util.SecurityGuard.isDeviceRooted()) {
+            android.util.Log.i("MainActivity", "Device root heuristics detected.")
+        }
+
         handleShareIntent(intent)
+        handleExtraRoute(intent)
 
         setContent {
             val appearancePrefs by viewModel.appearancePrefs.collectAsState()
@@ -105,7 +116,11 @@ class MainActivity : ComponentActivity() {
                 themeMode = appearancePrefs.themeMode,
                 dynamicColor = appearancePrefs.dynamicColor
             ) {
-                MainAppScaffold(viewModel = viewModel)
+                MainAppScaffold(
+                    viewModel = viewModel,
+                    initialReaderItem = initialReaderItem,
+                    onClearInitialReaderItem = { initialReaderItem = null }
+                )
             }
         }
     }
@@ -113,19 +128,57 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShareIntent(intent)
+        handleExtraRoute(intent)
+    }
+
+    private fun handleExtraRoute(intent: Intent?) {
+        val extraRoute = intent?.getStringExtra(EXTRA_ROUTE) ?: return
+        if (extraRoute.startsWith("offline_reader/")) {
+            val itemId = extraRoute.removePrefix("offline_reader/")
+            lifecycleScope.launch {
+                val item = withContext(Dispatchers.IO) {
+                    LinkVaultApp.instance.repository.getItemById(itemId)
+                }
+                if (item != null) {
+                    initialReaderItem = item
+                }
+            }
+        }
     }
 
     private fun handleShareIntent(intent: Intent?) {
         if (intent == null || intent.action != Intent.ACTION_SEND) return
 
+        // 1. First extract any shared text or URL
+        var sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
+            ?: ""
+
+        var htmlContent: String? = null
+        val clipData = intent.clipData
+        if (clipData != null && clipData.itemCount > 0) {
+            val item = clipData.getItemAt(0)
+            if (sharedText.isBlank()) {
+                sharedText = item.text?.toString() ?: ""
+            }
+            htmlContent = item.htmlText
+        }
+
+        // Check if shared text contains a URL (e.g. Chrome link share)
+        val hasUrl = sharedText.isNotBlank() && UrlExtractor.extract(sharedText).url != null
+
+        // 2. Only treat as image share if it's not a URL share
         val imageUri: android.net.Uri? = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
         } else {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
-        } ?: intent.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
+        }
 
-        val isImageShare = intent.type?.startsWith("image/") == true || imageUri != null
+        val isImageShare = !hasUrl && (
+            intent.type?.startsWith("image/") == true ||
+            (imageUri != null && contentResolver.getType(imageUri)?.startsWith("image/") == true)
+        )
 
         if (isImageShare && imageUri != null) {
             lifecycleScope.launch {
@@ -141,20 +194,6 @@ class MainActivity : ComponentActivity() {
                 Toast.makeText(applicationContext, "📸 Saved to Screenshot Vault", Toast.LENGTH_SHORT).show()
             }
             return
-        }
-
-        var sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-            ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
-            ?: ""
-
-        var htmlContent: String? = null
-        val clipData = intent.clipData
-        if (clipData != null && clipData.itemCount > 0) {
-            val item = clipData.getItemAt(0)
-            if (sharedText.isBlank()) {
-                sharedText = item.text?.toString() ?: item.coerceToText(this).toString()
-            }
-            htmlContent = item.htmlText
         }
 
         if (sharedText.isBlank()) return
@@ -224,18 +263,30 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MainAppScaffold(viewModel: VaultViewModel) {
+fun MainAppScaffold(
+    viewModel: VaultViewModel,
+    initialReaderItem: LinkItem? = null,
+    onClearInitialReaderItem: () -> Unit = {}
+) {
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var selectedItemForDetail by remember { mutableStateOf<LinkItem?>(null) }
+    var selectedItemForOfflineReader by remember { mutableStateOf<LinkItem?>(null) }
     var showQuickAddChoice by remember { mutableStateOf(false) }
     var showAddLinkDialog by remember { mutableStateOf(false) }
     var showCreateNoteDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
+    LaunchedEffect(initialReaderItem) {
+        if (initialReaderItem != null) {
+            selectedItemForOfflineReader = initialReaderItem
+            onClearInitialReaderItem()
+        }
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (selectedItemForDetail == null) {
+            if (selectedItemForDetail == null && selectedItemForOfflineReader == null) {
                 MomoBottomNavigationBar(
                     selectedTab = selectedTab,
                     onTabSelected = { selectedTab = it },
@@ -244,7 +295,19 @@ fun MainAppScaffold(viewModel: VaultViewModel) {
             }
         }
     ) { innerPadding ->
-        if (selectedItemForDetail != null) {
+        if (selectedItemForOfflineReader != null) {
+            BackHandler {
+                selectedItemForOfflineReader = null
+            }
+            com.momostack.app.feature.webarchive.ui.OfflineReaderScreen(
+                item = selectedItemForOfflineReader!!,
+                onBack = { selectedItemForOfflineReader = null },
+                onDeleteArchive = {
+                    viewModel.deleteOfflineArchive(selectedItemForOfflineReader!!.id)
+                    selectedItemForOfflineReader = null
+                }
+            )
+        } else if (selectedItemForDetail != null) {
             BackHandler {
                 selectedItemForDetail = null
             }
@@ -252,6 +315,7 @@ fun MainAppScaffold(viewModel: VaultViewModel) {
                 item = selectedItemForDetail!!,
                 viewModel = viewModel,
                 onBack = { selectedItemForDetail = null },
+                onOpenReader = { selectedItemForOfflineReader = it },
                 modifier = Modifier.padding(innerPadding)
             )
         } else {
@@ -259,6 +323,7 @@ fun MainAppScaffold(viewModel: VaultViewModel) {
                 MainTab.HOME -> HomeScreen(
                     viewModel = viewModel,
                     onItemClick = { item -> selectedItemForDetail = item },
+                    onOpenReader = { item -> selectedItemForOfflineReader = item },
                     modifier = Modifier.padding(innerPadding)
                 )
                 MainTab.CATEGORIES -> CategoriesScreen(
