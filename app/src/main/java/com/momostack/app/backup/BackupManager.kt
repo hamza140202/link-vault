@@ -1,5 +1,7 @@
 package com.momostack.app.backup
 
+import com.momostack.app.BuildConfig
+
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ContentValues
@@ -67,7 +69,7 @@ object BackupManager {
 
         BackupPayload(
             backupVersion = CURRENT_BACKUP_VERSION,
-            appVersion = "1.0.15",
+            appVersion = BuildConfig.VERSION_NAME,
             exportedAt = System.currentTimeMillis(),
             items = items,
             categories = categories,

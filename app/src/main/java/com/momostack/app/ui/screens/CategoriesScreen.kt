@@ -154,7 +154,7 @@ fun CategoriesScreen(
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = "$count saved items",
+                                    text = if (count == 1) "1 saved item" else "$count saved items",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = Slate500
                                 )
