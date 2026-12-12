@@ -220,7 +220,7 @@ fun HomeScreen(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "$pendingCount links waiting for preview photos",
+                                text = if (pendingCount == 1) "1 link waiting for preview photos" else "$pendingCount links waiting for preview photos",
                                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
