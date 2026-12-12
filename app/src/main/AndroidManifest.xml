@@ -4,10 +4,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".MomoStackApp"
@@ -59,58 +55,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="momostack" android:host="save" />
             </intent-filter>
+            <!-- Share sheet: a shared link or a shared piece of text. One filter per MIME type, so the
+                 chooser lists MomoStack once for a link and once for an image, not three times. -->
             <intent-filter android:label="@string/share_capture_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
-            <!-- App Link: a save button on the site opens this activity with the URL to keep.
-                 autoVerify makes Android trust the host only if it serves assetlinks.json. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="bilal140202.github.io" android:pathPrefix="/momostack/save" />
-            </intent-filter>
-            <!-- Fallback for links that cannot be verified, and for the page's own button. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="momostack" android:host="save" />
-            </intent-filter>
+            <!-- Share sheet: a shared screenshot, which goes to the Screenshot Vault for OCR. -->
             <intent-filter android:label="@string/share_capture_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/*" />
-            </intent-filter>
-            <!-- App Link: a save button on the site opens this activity with the URL to keep.
-                 autoVerify makes Android trust the host only if it serves assetlinks.json. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="bilal140202.github.io" android:pathPrefix="/momostack/save" />
-            </intent-filter>
-            <!-- Fallback for links that cannot be verified, and for the page's own button. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="momostack" android:host="save" />
-            </intent-filter>
-            <intent-filter android:label="@string/share_capture_label">
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="*/*" />
+                <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-
-        <!-- Background Screenshot Watcher Service (Isolated OCR & Auto-Capture) -->
-        <service
-            android:name=".feature.screenshotvault.service.ScreenshotWatcherService"
-            android:foregroundServiceType="dataSync"
-            android:exported="false" />
 
         <!-- Notification Quick Copy Receiver -->
         <receiver

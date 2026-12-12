@@ -29,11 +29,6 @@ class MomoStackApp : Application() {
         repository = LinkVaultRepository(database.linkItemDao(), database.categoryDao())
 
         createNotificationChannel()
-
-        if (userPreferences.isAutoCaptureScreenshotsEnabled() &&
-            com.momostack.app.feature.screenshotvault.service.ScreenshotPermissionHelper.hasAllRequiredPermissions(this)) {
-            com.momostack.app.feature.screenshotvault.service.ScreenshotWatcherService.start(this)
-        }
     }
 
     private fun createNotificationChannel() {

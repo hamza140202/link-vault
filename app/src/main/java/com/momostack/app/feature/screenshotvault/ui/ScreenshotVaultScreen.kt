@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.momostack.app.feature.screenshotvault.data.ScreenshotEntity
-import com.momostack.app.feature.screenshotvault.service.ScreenshotPermissionHelper
 import com.momostack.app.ui.components.MomoMascotView
 import java.io.File
 import java.text.SimpleDateFormat
@@ -52,34 +51,14 @@ fun ScreenshotVaultScreen(
     val context = LocalContext.current
     val screenshots by viewModel.screenshots.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
-    val isAutoCaptureEnabled by viewModel.isAutoCaptureEnabled.collectAsState()
     val isImporting by viewModel.isImporting.collectAsState()
     val selectedScreenshot by viewModel.selectedScreenshot.collectAsState()
 
-    var showPermissionDialog by remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         uri?.let { viewModel.importScreenshot(it) }
-    }
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val mediaGranted = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            permissions[android.Manifest.permission.READ_MEDIA_IMAGES] == true
-        } else {
-            permissions[android.Manifest.permission.READ_EXTERNAL_STORAGE] == true
-        }
-
-        if (mediaGranted) {
-            viewModel.toggleAutoCapture(context, true)
-            Toast.makeText(context, "Auto-Capture activated!", Toast.LENGTH_SHORT).show()
-        } else {
-            viewModel.toggleAutoCapture(context, false)
-            Toast.makeText(context, "Storage permission required for auto-capture", Toast.LENGTH_SHORT).show()
-        }
     }
 
     Scaffold(
@@ -133,7 +112,9 @@ fun ScreenshotVaultScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Auto-Capture Toggle Banner
+            // Screenshot intake. Google Play's Photo and Video Permissions policy does not allow a
+            // link-and-notes app to hold broad photo access, so a screenshot arrives the two ways
+            // that need no permission: shared into the app, or picked here with the system picker.
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -150,30 +131,23 @@ fun ScreenshotVaultScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Auto-Capture Screenshots",
+                            text = "Add a screenshot",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "Automatically saves screenshots & extracts text via on-device AI",
+                            text = "Pick a screenshot and its text comes out on this phone",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    Switch(
-                        checked = isAutoCaptureEnabled,
-                        onCheckedChange = { enable ->
-                            if (enable) {
-                                if (ScreenshotPermissionHelper.hasAllRequiredPermissions(context)) {
-                                    viewModel.toggleAutoCapture(context, true)
-                                } else {
-                                    showPermissionDialog = true
-                                }
-                            } else {
-                                viewModel.toggleAutoCapture(context, false)
-                            }
-                        }
-                    )
+                    Button(onClick = {
+                        photoPickerLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    }) {
+                        Text("Choose")
+                    }
                 }
             }
 
@@ -293,38 +267,6 @@ fun ScreenshotVaultScreen(
         )
     }
 
-    // Permission Dialog
-    if (showPermissionDialog) {
-        AlertDialog(
-            onDismissRequest = { showPermissionDialog = false },
-            title = {
-                Text(
-                    text = "Permission Needed",
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "To automatically detect new screenshots and notify you when text extraction is complete, MomoStack needs access to your Photos and Notifications."
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showPermissionDialog = false
-                        permissionLauncher.launch(ScreenshotPermissionHelper.getRequiredPermissions())
-                    }
-                ) {
-                    Text("Grant Permission")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }) {
-                    Text("Cancel")
-                }
-            }
-        )
-    }
 }
 
 @Composable
