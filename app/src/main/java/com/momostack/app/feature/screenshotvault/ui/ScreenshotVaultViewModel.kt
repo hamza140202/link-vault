@@ -9,7 +9,6 @@ import com.momostack.app.MomoStackApp
 import com.momostack.app.feature.screenshotvault.data.ScreenshotEntity
 import com.momostack.app.feature.screenshotvault.data.ScreenshotVaultDatabase
 import com.momostack.app.feature.screenshotvault.data.ScreenshotVaultRepository
-import com.momostack.app.feature.screenshotvault.service.ScreenshotWatcherService
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -46,16 +45,6 @@ class ScreenshotVaultViewModel(application: Application) : AndroidViewModel(appl
 
     fun selectScreenshot(screenshot: ScreenshotEntity?) {
         selectedScreenshot.value = screenshot
-    }
-
-    fun toggleAutoCapture(context: Context, enabled: Boolean) {
-        userPreferences.setAutoCaptureScreenshotsEnabled(enabled)
-        isAutoCaptureEnabled.value = enabled
-        if (enabled) {
-            ScreenshotWatcherService.start(context)
-        } else {
-            ScreenshotWatcherService.stop(context)
-        }
     }
 
     fun importScreenshot(uri: Uri) {
