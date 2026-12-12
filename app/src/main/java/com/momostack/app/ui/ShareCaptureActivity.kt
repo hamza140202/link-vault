@@ -35,15 +35,31 @@ class ShareCaptureActivity : ComponentActivity() {
     }
 
     private fun handleIncomingShareIntent(intent: Intent?) {
-        if (intent == null || intent.action != Intent.ACTION_SEND) {
+        if (intent == null || (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_VIEW)) {
             finish()
             return
         }
 
-        // 1. First extract any shared text or URL
-        var sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-            ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
-            ?: ""
+        // 1. First extract any shared text or URL. An app link arrives as a VIEW of
+        // https://bilal140202.github.io/momostack/save/?url=..., so the URL to save is the
+        // query parameter; anything else on that path is the page itself, not a link to keep.
+        var sharedText = when (intent.action) {
+            Intent.ACTION_VIEW -> {
+                val target = intent.data?.getQueryParameter("url")
+                    ?: intent.dataString?.takeIf { it.startsWith("momostack://") }
+                    ?: ""
+                if (target.isBlank()) {
+                    // Opened the plain page, not a save link: hand over to the main screen.
+                    startActivity(Intent(this, MainActivity::class.java))
+                    finish()
+                    return
+                }
+                target
+            }
+            else -> intent.getStringExtra(Intent.EXTRA_TEXT)
+                ?: intent.getStringExtra(Intent.EXTRA_SUBJECT)
+                ?: ""
+        }
 
         var htmlContent: String? = null
         val clipData = intent.clipData

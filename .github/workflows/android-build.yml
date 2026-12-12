@@ -143,6 +143,30 @@ jobs:
             sleep 3
             adb exec-out screencap -p > shots/06-nav-360dp.png
             adb shell wm density reset
+            # --- App Link: the https save URL opens the app and saves the link ---
+            adb shell pm get-app-links com.momostack.app.debug || true
+            adb shell am start -W -a android.intent.action.VIEW -d "https://bilal140202.github.io/momostack/save/?url=https%3A%2F%2Fexample.com%2Fapp-link-proof" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 6
+            adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity || true
+            sleep 7
+            adb exec-out screencap -p > shots/07-app-link-saved.png
+
+            # --- Auto Backup: back up, uninstall, reinstall, restore ---
+            adb shell bmgr enabled || true
+            adb shell bmgr list transports || true
+            adb shell bmgr transport com.android.localtransport/.LocalTransport || true
+            adb shell bmgr backupnow com.momostack.app.debug || true
+            adb shell bmgr list sets || true
+            TOKEN=$(adb shell bmgr list sets | grep -Eo '[a-f0-9]{16,}' | head -1)
+            echo "backup token: [$TOKEN]"
+            adb uninstall com.momostack.app.debug || true
+            adb install -r apk/momostack-debug.apk
+            sleep 3
+            if [ -n "$TOKEN" ]; then adb shell bmgr restore "$TOKEN" || true; fi
+            sleep 12
+            adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity || true
+            sleep 8
+            adb exec-out screencap -p > shots/08-after-restore.png
             adb shell pidof com.momostack.app.debug
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
 
