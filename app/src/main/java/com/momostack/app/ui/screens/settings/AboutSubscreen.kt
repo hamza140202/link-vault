@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.momostack.app.BuildConfig
 import com.momostack.app.ui.components.MomoMascotView
 import com.momostack.app.ui.theme.IndigoPrimary
 import com.momostack.app.ui.theme.Slate500
@@ -77,7 +78,7 @@ fun AboutSubscreen(
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "Save anything for later · v1.0.13",
+                    text = "Save anything for later · v${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                     color = IndigoPrimary
                 )

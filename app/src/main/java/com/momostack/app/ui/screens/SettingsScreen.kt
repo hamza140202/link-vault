@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.momostack.app.BuildConfig
 import com.momostack.app.ui.components.MomoMascotView
 import com.momostack.app.ui.screens.settings.AboutSubscreen
 import com.momostack.app.ui.screens.settings.AppearanceSubscreen
@@ -238,7 +239,7 @@ fun MainSettingsView(
                         color = Slate500
                     )
                     Text(
-                        text = "Version 1.0.13",
+                        text = "Version ${BuildConfig.VERSION_NAME}",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = Slate400
                     )

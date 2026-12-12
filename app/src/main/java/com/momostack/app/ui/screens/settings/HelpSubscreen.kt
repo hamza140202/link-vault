@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.momostack.app.BuildConfig
 import com.momostack.app.ui.theme.Slate500
 
 @Composable
@@ -77,7 +78,7 @@ fun HelpSubscreen(
         OutlinedButton(
             onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val diag = "MomoStack v1.0.13 (Build 14)\nAndroid: ${Build.VERSION.RELEASE}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL}"
+                val diag = "MomoStack v${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})\nAndroid: ${Build.VERSION.RELEASE}\nDevice: ${Build.MANUFACTURER} ${Build.MODEL}"
                 clipboard.setPrimaryClip(ClipData.newPlainText("support_info", diag))
                 Toast.makeText(context, "Device info copied to clipboard", Toast.LENGTH_SHORT).show()
             },

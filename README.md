@@ -22,7 +22,7 @@ MomoStack is a high-performance, local-first Android capture system and library 
 - **Background URL Enrichment**: WorkManager extracts OpenGraph titles, descriptions, favicons, and canonical links safely without blocking the UI.
 - **Heuristic Auto-Categorization**: Intelligent rule and keyword classifier tags items into clean categories (Development, Reading, Entertainment, Shopping, Finance, etc.) with safe "Uncategorized" fallback.
 - **First-Class Notes & Extreme Clipboard**: Real notes with 1-tap clipboard paste supporting large payloads, Unicode, and rich formatting.
-- **Local-First & Zero Cloud Dependency**: Your data never leaves your device. Split SQLite storage (`links.db` + `screenshot_vault.db`) with versioned JSON backup and restore.
+- **Local-First, No Backend**: Your data stays on your device; there is no MomoStack server. Split SQLite storage (`link_vault.db` + `screenshot_vault.db`) with versioned JSON backup and restore.
 - **Anti-AI-Slop Material 3 UI**: Clean Indigo `#4F46E5` design tokens, tabular digits (`.tnum`), crisp vector icons, and zero distracting visual filler.
 
 ---

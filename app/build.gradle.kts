@@ -10,14 +10,14 @@ plugins {
 
 android {
     namespace = "com.momostack.app"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.momostack.app"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 25
-        versionName = "1.0.16"
+        targetSdk = 36
+        versionCode = 26
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -67,6 +67,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {

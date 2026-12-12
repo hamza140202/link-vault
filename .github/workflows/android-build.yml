@@ -27,7 +27,7 @@ jobs:
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
 
       - name: Restore release signing key
         env:
@@ -100,17 +100,49 @@ jobs:
           api-level: 30
           target: default
           arch: x86_64
+          profile: pixel_2
           disable-animations: true
           script: |
             set -e
             adb install -r apk/momostack-debug.apk
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
-            sleep 10
+            sleep 8
+            # Seed the vault through the real share-sheet entry point so the captures show a
+            # populated app rather than an empty state. Each line is independent: a seeding
+            # failure must not fail the run.
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://github.com/hamza140202/link-vault" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://huggingface.co/google/gemma-2-2b" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://www.youtube.com/watch?v=dQw4w9WgXcQ" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 3
+            adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "https://kotlinlang.org/docs/coroutines-overview.html" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
+            sleep 6
+            adb shell am force-stop com.momostack.app.debug
+            adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
+            sleep 8
             mkdir -p shots
-            adb exec-out screencap -p > shots/momostack-home.png
-            adb shell input swipe 540 1600 540 700 400
+            adb exec-out screencap -p > shots/01-home.png
+            adb shell input swipe 540 1400 540 600 400
+            sleep 3
+            adb exec-out screencap -p > shots/02-home-scrolled.png
+            # Bottom navigation: four tabs across 1080px, centres at 135/405/675/945.
+            adb shell input tap 320 1770
             sleep 4
-            adb exec-out screencap -p > shots/momostack-second-screen.png
+            adb exec-out screencap -p > shots/03-categories.png
+            adb shell input tap 760 1770
+            sleep 4
+            adb exec-out screencap -p > shots/04-notes.png
+            adb shell input tap 960 1770
+            sleep 4
+            adb exec-out screencap -p > shots/05-settings.png
+            # Prove the bottom bar holds at 360dp, the narrowest width Play reviewers use.
+            adb shell wm density 480
+            sleep 3
+            adb shell input tap 115 1770
+            sleep 3
+            adb exec-out screencap -p > shots/06-nav-360dp.png
+            adb shell wm density reset
             adb shell pidof com.momostack.app.debug
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then adb logcat -d | tail -60; exit 1; fi
 
