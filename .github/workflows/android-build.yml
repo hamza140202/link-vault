@@ -152,18 +152,19 @@ jobs:
             adb exec-out screencap -p > shots/07-app-link-saved.png
 
             # --- Auto Backup: back up, uninstall, reinstall, restore ---
-            adb shell bmgr enabled || true
-            adb shell bmgr list transports || true
+            adb shell bmgr enable true || true
             adb shell bmgr transport com.android.localtransport/.LocalTransport || true
             adb shell bmgr backupnow com.momostack.app.debug || true
+            sleep 15
             adb shell bmgr list sets || true
             TOKEN=$(adb shell bmgr list sets | grep -Eo '[a-f0-9]{16,}' | head -1)
             echo "backup token: [$TOKEN]"
+            adb shell am force-stop com.momostack.app.debug || true
             adb uninstall com.momostack.app.debug || true
             adb install -r apk/momostack-debug.apk
             sleep 3
-            if [ -n "$TOKEN" ]; then adb shell bmgr restore "$TOKEN" || true; fi
-            sleep 12
+            if [ -n "$TOKEN" ]; then adb shell bmgr restore "$TOKEN" com.momostack.app.debug || true; fi
+            sleep 15
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity || true
             sleep 8
             adb exec-out screencap -p > shots/08-after-restore.png
