@@ -68,4 +68,4 @@ MomoStack is a dual-engine, local-first Android capture system designed for:
 - **Async Execution**: Kotlin Coroutines + AndroidX WorkManager (`EnrichmentWorker`) + Foreground Service (`ScreenshotWatcherService`)
 - **Network / Scraping**: OkHttp 4.12 + Jsoup (Strict byte cap, 10s timeouts, no third-party telemetry)
 - **Serialization**: Kotlinx Serialization JSON (Type-safe backup/restore)
-- **CI/CD**: GitHub Actions building signed `arm64-v8a` optimized release APKs with automated Telegram distribution (`scripts/send_to_telegram.py`)
+- **CI/CD**: GitHub Actions building signed `arm64-v8a` optimized release APKs and a tag-driven release that publishes APK, AAB and checksums

@@ -33,4 +33,4 @@
 - Compiles production release APK with `arm64-v8a` ABI optimization.
 - Packages assets and generates `SHA256SUMS.txt`.
 - Publishes official GitHub Release.
-- Executes `scripts/send_to_telegram.py` on the runner to upload the release APK directly to Telegram chat `1263089875` over gigabit uplink in ~3 seconds.
+- Publishes the APK, AAB and checksums as a GitHub Release.

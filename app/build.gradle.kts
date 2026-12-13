@@ -27,19 +27,28 @@ android {
 
     signingConfigs {
         create("release") {
-            // Signing material lives outside the repo: set the env vars (CI secrets)
-            // or put the values in keystore.properties at the repo root, which is gitignored.
+            // Signing material never lives in this repository. CI supplies it through
+            // environment variables, a local build can use keystore.properties at the repo
+            // root (gitignored), and with neither present the release build comes out
+            // unsigned so that anyone can still build and test the app.
             val propsFile = rootProject.file("keystore.properties")
             val props = Properties().apply {
                 if (propsFile.exists()) propsFile.inputStream().use { load(it) }
             }
-            fun setting(key: String, env: String, fallback: String? = null): String =
-                System.getenv(env) ?: props.getProperty(key) ?: fallback
-                    ?: error("Release signing needs $env or $key in keystore.properties")
-            storeFile = file(setting("storeFile", "MOMOSTACK_KEYSTORE_PATH", "keystore/release.keystore"))
-            storePassword = setting("storePassword", "MOMOSTACK_STORE_PASSWORD")
-            keyAlias = setting("keyAlias", "MOMOSTACK_KEY_ALIAS", "momostack")
-            keyPassword = setting("keyPassword", "MOMOSTACK_KEY_PASSWORD")
+            fun setting(key: String, env: String): String? =
+                System.getenv(env) ?: props.getProperty(key)
+
+            val storePath = setting("storeFile", "MOMOSTACK_KEYSTORE_PATH")
+            val storePass = setting("storePassword", "MOMOSTACK_STORE_PASSWORD")
+            val alias = setting("keyAlias", "MOMOSTACK_KEY_ALIAS")
+            val keyPass = setting("keyPassword", "MOMOSTACK_KEY_PASSWORD")
+
+            if (storePath != null && storePass != null && alias != null && keyPass != null) {
+                storeFile = file(storePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+            }
         }
     }
 
@@ -51,7 +60,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
         }
         debug {
             applicationIdSuffix = ".debug"

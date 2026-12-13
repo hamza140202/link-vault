@@ -1,86 +1,90 @@
-# MomoStack 🥟📚
+# MomoStack for Android
 
-> **Capture anything → Save it instantly → Automatically organize it → Return to it later.**
+MomoStack keeps the things you mean to come back to: links, screenshots, notes and the text
+inside them, in one private vault on the phone. There is no account, no sync and no MomoStack
+server.
 
-The repository is named `link-vault`, from the project's working name. The product is MomoStack.
+This repository is the Android app: Kotlin, Jetpack Compose, Material 3, Room, WorkManager and
+Google ML Kit for on-device text recognition. The landing page lives separately at
+[bilal140202.github.io/momostack](https://bilal140202.github.io/momostack/).
 
-MomoStack is a high-performance, local-first Android capture system and library built with Jetpack Compose, Material 3, AndroidX Room SQLite, WorkManager, and Google ML Kit On-Device Text Recognition.
+## Licence
 
----
+**GNU General Public License v3.0.** See [LICENSE](LICENSE) for the full text.
 
-## ⚡ Core Highlights
+You can use, study, change and share this app. If you distribute a modified version, the GPL
+requires you to publish its source under the same licence, which is the point: nobody can take
+this code, close it and sell a locked copy. The copyright holder keeps the right to license the
+same code under other terms as well.
 
-- **Sub-50ms Share Sheet Capture**: Share links, notes, or images from any browser or app. Instant confirmation Toast, zero lag, no blocking for scraping or OCR.
-- **📸 Screenshot Vault & On-Device OCR (Labs)**: An isolated local screenshot archive that detects, stores, and extracts readable text with 100% on-device ML Kit OCR.
-- **🔄 Universal Screenshot Auto-Capture**: Background service (`ScreenshotWatcherService`) detects screenshots taken anywhere on the device across all Android OEMs (Samsung OneUI, Xiaomi MIUI, OnePlus OxygenOS, Google Pixel) with a 450ms SystemUI write delay for zero-byte prevention.
-- **✨ Dual System Notifications with 1-Tap Copy**:
-  - `📸 Screenshot Captured` (*"Transcribing text in background..."*)
-  - `✨ Transcription Completed` with preview and a headless **`[Copy Text]`** action button to copy straight to your clipboard without opening the app.
-- **🖼️ Direct Image Sharing Interception**: Sending screenshots or images from the system Share Sheet directly routes them into the Screenshot Vault and initiates OCR, rather than dumping them as plain text notes.
-- **✏️ Editable & Selectable OCR Text**: Tap into the transcription inside the Screenshot Detail sheet to edit wording or select and copy specific sections.
-- **📄 Offline Web Page Archival & Shareable PDF (Beta)**: Convert any saved article, report, or webpage into a standalone, publication-grade vector PDF document. Read offline anytime inside MomoStack with an embedded gesture-supported reader (Light/Sepia/Dark modes) or share directly to Telegram, WhatsApp, Gmail, or Files via the Android Share Sheet.
-- **Background URL Enrichment**: WorkManager extracts OpenGraph titles, descriptions, favicons, and canonical links safely without blocking the UI.
-- **Heuristic Auto-Categorization**: Intelligent rule and keyword classifier tags items into clean categories (Development, Reading, Entertainment, Shopping, Finance, etc.) with safe "Uncategorized" fallback.
-- **First-Class Notes & Extreme Clipboard**: Real notes with 1-tap clipboard paste supporting large payloads, Unicode, and rich formatting.
-- **Local-First, No Backend**: Your data stays on your device; there is no MomoStack server. Split SQLite storage (`link_vault.db` + `screenshot_vault.db`) with versioned JSON backup and restore.
-- **Anti-AI-Slop Material 3 UI**: Clean Indigo `#4F46E5` design tokens, tabular digits (`.tnum`), crisp vector icons, and zero distracting visual filler.
+## What it does
 
----
+- Share a link from any app: the app reads the page, keeps its title, description and preview
+  image, strips tracking parameters from the address, and files it into one of thirteen vaults.
+- Share a screenshot or pick one with Android's photo picker: ML Kit reads the text on the phone
+  and the result is searchable.
+- Write notes beside the links and screenshots they belong to, and export a note as `.txt`,
+  `.md`, `.doc` or `.html`.
+- Archive a page as an offline PDF.
+- Everything is stored in local SQLite databases inside the app's private storage. Android's own
+  backup can copy them to the user's Google account; a manual export works without one.
 
-## 🏗️ Architecture
+## Build it
 
-```
-[ External Apps (Chrome, Gallery, SystemUI) ]
-         │
-         ├─── Web Link / Plain Text (ACTION_SEND)
-         │         │
-         │         ▼
-         │   ShareCaptureActivity (< 50ms) ──► Instant Toast & Finish
-         │         │
-         │         ├──► LinkVault DB (Status: PENDING)
-         │         │
-         │         ▼
-         │   WorkManager (EnrichmentWorker)
-         │         ├──► Safe HTML Metadata Fetch (Cap 2MB)
-         │         ├──► Auto-Classification Engine
-         │         └──► Update LinkVault DB (Status: COMPLETED)
-         │
-         └─── Image Share / Media URI / System Screenshot
-                   │
-                   ▼
-             [ ScreenshotWatcherService / ShareCaptureActivity ]
-                   │
-                   ├──► Save to private internal storage (filesDir/screenshots/)
-                   ├──► Post "📸 Screenshot Captured" notification
-                   │
-                   ▼  (Background Thread)
-             ScreenshotOcrProcessor (Google ML Kit Text Recognition)
-                   │
-                   ├──► Save to ScreenshotVaultDatabase (screenshot_vault.db)
-                   │
-                   ▼
-             Post "✨ Transcription Completed" notification
-                   └──► Headless [Copy Text] Broadcast Receiver
+Requirements: JDK 17 and an Android SDK with platform 36 installed.
+
+```sh
+git clone https://github.com/Bilal140202/momostack-android.git
+cd momostack-android
+echo "sdk.dir=$ANDROID_HOME" > local.properties
+./gradlew test          # unit tests
+./gradlew assembleDebug # app/build/outputs/apk/debug/
 ```
 
----
+`assembleRelease` also works and produces an **unsigned** APK unless signing material is
+configured. Release builds published from this repository are signed with the maintainer's key;
+see [SIGNING.md](SIGNING.md) for the certificate fingerprint so you can verify a download.
 
-## 🚀 Building & Releasing via GitHub Actions
+The release pipeline (`.github/workflows/release.yml`) runs on a `v*` tag: build, unit tests,
+sign, checksums, GitHub Release. It signs only where the signing secrets exist, so a fork builds
+unsigned instead of failing.
 
-MomoStack builds and distributes automatically via GitHub Actions:
-- **CI Build**: Compiles APKs, runs unit tests, computes SHA-256 checksums, and uploads APK artifacts.
-- **Release Pipeline (`v*`)**: Automatically compiles release APKs with `arm64-v8a` ABI optimization, publishes GitHub Releases, and delivers the binary directly to Telegram in seconds via `scripts/send_to_telegram.py`.
+## Layout
 
----
+```
+app/src/main/java/com/momostack/app/
+  data/          Room database, DAOs, repository, preferences
+  ui/            MainActivity, ShareCaptureActivity, Compose screens and theme
+  feature/       notes, screenshot vault, offline archive, backup, categories
+  classifier/    automatic filing of a saved link
+  worker/        WorkManager enrichment
+  util/          URL extraction, rich text formatting
+app/src/test/    unit tests for backup, classification, URL extraction, formatting
+docs/            privacy, backup spec, architecture, release process
+```
 
-## 📄 License
+## Privacy
 
-Private & Proprietary. All rights reserved.
+The app collects nothing itself. Two things leave the device and both are disclosed in the app's
+privacy policy at [bilal140202.github.io/momostack/privacy](https://bilal140202.github.io/momostack/privacy/):
+the page you chose to save, and the performance metrics Google ML Kit reports to Google. The
+policy lists every permission and why it exists.
 
----
+## Proprietary dependency, and app stores
 
-## Project status
+The OCR uses Google ML Kit, which is proprietary. That is worth knowing before asking about
+free-software app stores:
 
-**Completed project** — verified in the portfolio audit of **7 November 2026** (README, codebase and project state reviewed).
+- **F-Droid's main repository:** not eligible. F-Droid builds every app from source with a
+  FLOSS toolchain and forbids proprietary dependencies, so inclusion would need a build without
+  ML Kit.
+- **IzzyOnDroid:** its policy tolerates a proprietary component that is essential to the app's
+  core function, while trackers are rejected outright. Whether ML Kit's own metrics count as
+  telemetry is a call its maintainers make, not something this repository can promise.
 
-_Last verified: 7 November 2026_
+## Contributing
+
+Open an issue before a large change. Keep the privacy posture: no analytics, no ads, no network
+call the privacy policy does not name. Builds must stay warning-free, tests must pass, and any
+change to what the app sends or stores updates `docs/PRIVACY.md` and the published policy in the
+same change.
