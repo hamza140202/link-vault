@@ -54,8 +54,11 @@ jobs:
             echo "MOMOSTACK_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Build Release APK and App Bundle (AAB)
-        run: gradle assembleRelease bundleRelease --stacktrace
+      - name: Build Release APKs
+        run: gradle assembleRelease --stacktrace
+
+      - name: Build the App Bundle (AAB)
+        run: gradle bundleRelease -PnoAbiSplits --stacktrace
 
       - name: Package Release Assets
         run: |

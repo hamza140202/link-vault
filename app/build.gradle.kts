@@ -30,7 +30,9 @@ android {
     // built for the GitHub release and for stores that take a single file.
     splits {
         abi {
-            isEnable = true
+            // AGP refuses to build an AAB and split APKs in one invocation (issuetracker 402800800),
+            // so the bundle step turns splits off with -PnoAbiSplits.
+            isEnable = !project.hasProperty("noAbiSplits")
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64")
             isUniversalApk = true
