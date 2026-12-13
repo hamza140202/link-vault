@@ -16,12 +16,24 @@ android {
         applicationId = "com.momostack.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "1.1.2"
+        versionCode = 29
+        versionName = "1.1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    // ABI splits: a phone downloads one architecture, not four. arm64-v8a and armeabi-v7a are the
+    // device ABIs; x86_64 stays for the CI emulator and is never published. The universal APK is
+    // built for the GitHub release and for stores that take a single file.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
         }
     }
 
