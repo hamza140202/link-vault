@@ -132,33 +132,24 @@ jobs:
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
             sleep 8
             # --- Demo recording for the marketing page: the real app, driven by adb, nothing composited ---
-            # The image carries a word that exists nowhere else in the vault, so a search that finds
-            # it can only be satisfied by the OCR text.
-            convert -size 1080x1920 xc:'#0B0C10' \
-              -fill '#F5F5F7' -pointsize 64 -gravity North -annotate +0+320 'Meeting notes' \
-              -fill '#9AA0A6' -pointsize 44 -gravity North -annotate +0+440 'Quartzite handover' \
-              -fill '#9AA0A6' -pointsize 44 -gravity North -annotate +0+520 'Friday, 14 February' \
-              demo-screenshot.png || true
-            adb push demo-screenshot.png /sdcard/Download/demo-screenshot.png || true
+            # The seeded screenshot is one of the app's own captures, so the OCR path runs on real UI text.
+            adb push assets/screenshots/v112/03-categories.png /sdcard/Download/demo-screenshot.png || true
             adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-screenshot.png || true
             sleep 4
-            IMG_ID=$(adb shell content query --uri content://media/external/images/media --projection _id --where "_display_name='demo-screenshot.png'" | sed -n 's/.*_id=\([0-9][0-9]*\).*/\1/p' | head -1)
+            IMG_ID=$(adb shell content query --uri content://media/external/images/media --projection _id --where "_display_name='demo-screenshot.png'" | sed -n 's/.*_id=\([0-9][0-9]*\).*/\1/p' | head -1) || true
             echo "demo image id: [$IMG_ID]"
-            if [ -n "$IMG_ID" ]; then
-              adb shell am start -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM "content://media/external/images/media/$IMG_ID" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true
-              sleep 12
-            fi
+            if [ -n "$IMG_ID" ]; then adb shell am start -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM "content://media/external/images/media/$IMG_ID" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true; fi
+            sleep 12
             adb shell am force-stop com.momostack.app.debug || true
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity || true
             sleep 6
             adb shell screenrecord --size 720x1280 --bit-rate 3000000 --time-limit 30 /sdcard/demo.mp4 &
             sleep 2
-            # Bottom bar: four tabs across 1080px, the screenshot vault is the second.
             adb shell input tap 405 1770 || true
             sleep 4
             adb shell input tap 540 430 || true
             sleep 2
-            adb shell input text "Quartzite" || true
+            adb shell input text "Categories" || true
             sleep 5
             adb exec-out screencap -p > shots/09-demo-search.png || true
             adb shell input keyevent 111 || true
