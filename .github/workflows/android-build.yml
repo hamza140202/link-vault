@@ -131,6 +131,31 @@ jobs:
             adb shell am force-stop com.momostack.app.debug
             adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity
             sleep 8
+            # --- Demo recording for the marketing page: the real app, driven by adb, nothing composited ---
+            # The seeded screenshot is one of the app's own captures, so the OCR path runs on real UI text.
+            adb push assets/screenshots/v112/03-categories.png /sdcard/Download/demo-screenshot.png || true
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/demo-screenshot.png || true
+            sleep 4
+            IMG_ID=$(adb shell content query --uri content://media/external/images/media --projection _id --where "_display_name='demo-screenshot.png'" | sed -n 's/.*_id=\([0-9][0-9]*\).*/\1/p' | head -1) || true
+            echo "demo image id: [$IMG_ID]"
+            if [ -n "$IMG_ID" ]; then adb shell am start -a android.intent.action.SEND -t image/png --eu android.intent.extra.STREAM "content://media/external/images/media/$IMG_ID" -n com.momostack.app.debug/com.momostack.app.ui.ShareCaptureActivity || true; fi
+            sleep 12
+            adb shell am force-stop com.momostack.app.debug || true
+            adb shell am start -W -n com.momostack.app.debug/com.momostack.app.ui.MainActivity || true
+            sleep 6
+            adb shell screenrecord --size 720x1280 --bit-rate 3000000 --time-limit 30 /sdcard/demo.mp4 &
+            sleep 2
+            adb shell input tap 405 1770 || true
+            sleep 4
+            adb shell input tap 540 430 || true
+            sleep 2
+            adb shell input text "Categories" || true
+            sleep 5
+            adb exec-out screencap -p > shots/09-demo-search.png || true
+            adb shell input keyevent 111 || true
+            sleep 2
+            adb pull /sdcard/demo.mp4 demo.mp4 || true
+            ls -l demo.mp4 || true
             mkdir -p shots
             adb exec-out screencap -p > shots/01-home.png
             adb shell input swipe 540 1400 540 600 400
@@ -187,4 +212,12 @@ jobs:
         with:
           name: momostack-screenshots
           path: shots/
+          if-no-files-found: warn
+
+      - name: Upload demo recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momostack-demo-recording
+          path: demo.mp4
           if-no-files-found: warn
