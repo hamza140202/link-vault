@@ -3,7 +3,7 @@ package com.momostack.app.feature.screenshotvault
 /** URLs parsed from OCR text for the screenshot detail "Extracted URLs" section. */
 object ExtractedUrls {
     private val tlds = setOf("com","net","org","io","in","co","app","dev","me","info","xyz","site","online","store","ai","gg","ly","gl","to","tv","cc","us","uk","edu","gov")
-    private val regex = Regex("""(?i)\b(?:https?://|www\.)[^\s<>"')\]]+|(?<![\w@.-])[a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:/[^\s<>"')\]]*)?""")
+    private val regex = Regex("""(?i)\b(?:https?://|www\.)[^\s<>"')\]]+|(?<![\w@.-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:/[^\s<>"')\]]*)?""")
 
     fun extract(text: String): List<String> {
         val seen = LinkedHashSet<String>()
