@@ -152,6 +152,9 @@ jobs:
             adb shell input text "Categories" || true
             sleep 5
             adb exec-out screencap -p > shots/09-demo-search.png || true
+            adb shell uiautomator dump /sdcard/ui-after-search.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/ui-after-search.xml > after-search.xml || true
+            if grep -qi categories after-search.xml; then touch demo-check-passed.txt; else touch demo-check-failed.txt; fi
             adb shell input keyevent 111 || true
             sleep 2
             adb pull /sdcard/demo.mp4 demo.mp4 || true
@@ -221,3 +224,19 @@ jobs:
           name: momostack-demo-recording
           path: demo.mp4
           if-no-files-found: warn
+
+      - name: Record the demo check result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momostack-demo-check-passed
+          path: demo-check-passed.txt
+          if-no-files-found: ignore
+
+      - name: Record the demo check result, failed
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momostack-demo-check-failed
+          path: demo-check-failed.txt
+          if-no-files-found: ignore
