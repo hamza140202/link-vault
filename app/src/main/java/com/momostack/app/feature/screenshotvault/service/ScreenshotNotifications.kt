@@ -48,9 +48,9 @@ object ScreenshotNotifications {
         )
 
         val builder = NotificationCompat.Builder(context, MomoStackApp.SCREENSHOT_RESULTS_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("✨ Transcription Completed")
-            .setContentText(if (text.isBlank()) "Screenshot saved to your Vault." else text.take(80))
+            .setSmallIcon(R.drawable.ic_stat_momo)
+            .setContentTitle("🥟 Saved to MomoStack")
+            .setContentText(if (text.isBlank()) "Screenshot saved to your Vault." else "Screenshot saved — " + text.take(70))
             .setStyle(
                 NotificationCompat.BigTextStyle()
                     .bigText(text.ifBlank { "Screenshot saved to your Vault." })
