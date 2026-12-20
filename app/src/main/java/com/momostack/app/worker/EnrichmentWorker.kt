@@ -6,6 +6,7 @@ import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.momostack.app.LinkVaultApp
+import com.momostack.app.R
 import com.momostack.app.classifier.AutoClassifier
 import com.momostack.app.data.model.ProcessingStatus
 import okhttp3.OkHttpClient
@@ -130,7 +131,7 @@ class EnrichmentWorker(
         try {
             val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             val notification = NotificationCompat.Builder(applicationContext, LinkVaultApp.NOTIFICATION_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setSmallIcon(R.drawable.ic_stat_momo)
                 .setContentTitle("Enriched: $title")
                 .setContentText("Categorized under $category")
                 .setAutoCancel(true)

@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.momostack.app.feature.screenshotvault.data.ScreenshotEntity
+import com.momostack.app.feature.screenshotvault.ExtractedUrls
 import com.momostack.app.ui.components.MomoMascotView
+import com.momostack.app.ui.components.NotificationPermissionBanner
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -80,8 +82,10 @@ fun ScreenshotVaultScreen(
     }
 
     val photoPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val granted = results.values.firstOrNull() == true ||
+            com.momostack.app.feature.screenshotvault.service.AutoScreenshotCapture.hasPermission(context)
         hasPhotoPermission = granted
         if (granted) {
             viewModel.setAutoCaptureEnabled(true)
@@ -153,6 +157,10 @@ fun ScreenshotVaultScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            NotificationPermissionBanner(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+
             // Screenshot intake: share into the app, pick with the system picker
             // (no permission), or opt in to auto-capture below (photo permission,
             // requested only when the user turns it on).
@@ -232,8 +240,11 @@ fun ScreenshotVaultScreen(
                                     viewModel.setAutoCaptureEnabled(true)
                                 } else {
                                     photoPermissionLauncher.launch(
-                                        com.momostack.app.feature.screenshotvault.service
-                                            .AutoScreenshotCapture.requiredPermission()
+                                        arrayOf(
+                                            com.momostack.app.feature.screenshotvault.service
+                                                .AutoScreenshotCapture.requiredPermission(),
+                                            android.Manifest.permission.POST_NOTIFICATIONS
+                                        )
                                     )
                                 }
                             }
@@ -248,8 +259,11 @@ fun ScreenshotVaultScreen(
                         )
                         TextButton(onClick = {
                             photoPermissionLauncher.launch(
-                                com.momostack.app.feature.screenshotvault.service
-                                    .AutoScreenshotCapture.requiredPermission()
+                                arrayOf(
+                                    com.momostack.app.feature.screenshotvault.service
+                                        .AutoScreenshotCapture.requiredPermission(),
+                                    android.Manifest.permission.POST_NOTIFICATIONS
+                                )
                             )
                         }) {
                             Text("Grant photo access")
@@ -653,6 +667,57 @@ fun ScreenshotDetailDialog(
                 placeholder = { Text("No readable text detected. You can type or edit here...") },
                 textStyle = MaterialTheme.typography.bodyMedium
             )
+
+            val extractedUrls = remember(editableText) { ExtractedUrls.extract(editableText) }
+            if (extractedUrls.isNotEmpty()) {
+                val context = LocalContext.current
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(
+                    text = "Extracted URLs",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                extractedUrls.forEach { url ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                    ) {
+                        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+                            Text(
+                                text = url,
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(ClipData.newPlainText("URL", url))
+                                    Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
+                                }) {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy URL", modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Copy")
+                                }
+                                TextButton(onClick = {
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "No app can open this link", Toast.LENGTH_SHORT).show()
+                                    }
+                                }) {
+                                    Icon(Icons.Default.OpenInNew, contentDescription = "Open URL", modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text("Open")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(32.dp))
         }

@@ -316,8 +316,11 @@ fun MainAppScaffold(
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { /* result handled by system; notification code checks areNotificationsEnabled */ }
-    LaunchedEffect(Unit) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+    // Ask only after onboarding is gone — launching under the welcome dialog
+    // races it and the system prompt never surfaces.
+    LaunchedEffect(showOnboarding) {
+        if (!showOnboarding &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
             androidx.core.content.ContextCompat.checkSelfPermission(
                 context, android.Manifest.permission.POST_NOTIFICATIONS
             ) != android.content.pm.PackageManager.PERMISSION_GRANTED

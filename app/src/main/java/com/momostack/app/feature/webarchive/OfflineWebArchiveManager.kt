@@ -104,7 +104,7 @@ object OfflineWebArchiveManager {
 
     private fun showProgressNotification(context: Context, notificationId: Int, title: String) {
         val notification = NotificationCompat.Builder(context, MomoStackApp.WEB_ARCHIVE_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("📄 Saving Webpage Offline...")
             .setContentText(title.take(70))
             .setProgress(0, 0, true)
@@ -160,7 +160,7 @@ object OfflineWebArchiveManager {
         )
 
         val builder = NotificationCompat.Builder(context, MomoStackApp.WEB_ARCHIVE_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("✨ Webpage Saved Offline")
             .setContentText("$title ($sizeText)")
             .setStyle(NotificationCompat.BigTextStyle().bigText("$title ($sizeText)\nReady to read offline or share as a PDF document."))
@@ -181,7 +181,7 @@ object OfflineWebArchiveManager {
         errorMessage: String?
     ) {
         val builder = NotificationCompat.Builder(context, MomoStackApp.WEB_ARCHIVE_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("⚠️ Offline Archival Failed")
             .setContentText(title.take(70))
             .setStyle(NotificationCompat.BigTextStyle().bigText("Could not save offline document for: $title\n${errorMessage ?: "Network or render failure"}"))

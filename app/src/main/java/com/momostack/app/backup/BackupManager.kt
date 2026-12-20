@@ -192,7 +192,7 @@ object BackupManager {
         )
 
         val notification = NotificationCompat.Builder(context, MomoStackApp.BACKUP_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("💾 MomoStack Backup Ready")
             .setContentText("Saved $totalItems items to $BACKUP_FILE_NAME")
             .setStyle(NotificationCompat.BigTextStyle().bigText(
@@ -297,7 +297,7 @@ object BackupManager {
         )
 
         val notification = NotificationCompat.Builder(context, MomoStackApp.BACKUP_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("🎉 Vault Restored Successfully")
             .setContentText("Retrieved $itemsCount links & notes, $categoriesCount categories.")
             .setStyle(NotificationCompat.BigTextStyle().bigText(

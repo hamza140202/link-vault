@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.momostack.app.BuildConfig
 import com.momostack.app.ui.components.MomoMascotView
+import com.momostack.app.ui.components.NotificationPermissionBanner
 import com.momostack.app.ui.screens.settings.AboutSubscreen
 import com.momostack.app.ui.screens.settings.AppearanceSubscreen
 import com.momostack.app.ui.screens.settings.BackupSubscreen
@@ -198,6 +199,8 @@ fun MainSettingsView(
                 shape = RoundedCornerShape(10.dp)
             )
         }
+
+        NotificationPermissionBanner(modifier = Modifier.padding(bottom = 12.dp))
 
         // App Card with Momo Mascot
         Card(
