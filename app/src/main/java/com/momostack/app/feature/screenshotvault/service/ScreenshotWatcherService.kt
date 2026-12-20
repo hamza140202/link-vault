@@ -90,7 +90,7 @@ class ScreenshotWatcherService : Service() {
         )
 
         val notification = NotificationCompat.Builder(this, MomoStackApp.SCREENSHOT_SERVICE_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_momo)
             .setContentTitle("Screenshot Vault Active")
             .setContentText("Monitoring for new screenshots to extract text")
             .setOngoing(true)
