@@ -1,0 +1,30 @@
+name: Publish screenshots
+on:
+  workflow_run:
+    workflows: ["Android CI Build"]
+    types: [completed]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download screenshots
+        uses: actions/download-artifact@v4
+        with:
+          name: momostack-screenshots
+          path: shots
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit them to a public branch
+        run: |
+          git config user.name ci
+          git config user.email ci@users.noreply.github.com
+          git checkout -B shots
+          cp shots/*.png .
+          git add *.png
+          git commit -m "screenshots from CI" || true
+          git push -f origin shots
