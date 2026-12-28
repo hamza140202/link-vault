@@ -25,6 +25,10 @@ class MomoStackApp : Application() {
         instance = this
 
         userPreferences = com.momostack.app.data.preferences.UserPreferences(this)
+
+        // Crash reporting first, so a crash later in onCreate is still captured.
+        // No-op if the user opted out in Settings > Privacy & Safety.
+        CrashReporting.initIfEnabled(this, userPreferences)
         database = LinkVaultDatabase.getDatabase(this)
         repository = LinkVaultRepository(database.linkItemDao(), database.categoryDao())
 
