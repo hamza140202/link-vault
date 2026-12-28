@@ -95,6 +95,16 @@ class UserPreferences(context: Context) {
         prefs.edit().putBoolean(KEY_ONBOARDING_SEEN, seen).apply()
     }
 
+    /** Crash reports (Sentry, errors only): on by default, user can opt out in
+     *  Settings > Privacy & Safety. Checked before Sentry is initialised. */
+    fun isCrashReportingEnabled(): Boolean {
+        return prefs.getBoolean(KEY_CRASH_REPORTING, true)
+    }
+
+    fun setCrashReportingEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_CRASH_REPORTING, enabled).apply()
+    }
+
     companion object {
         private const val KEY_THEME_MODE = "pref_theme_mode"
         private const val KEY_DYNAMIC_COLOR = "pref_dynamic_color"
@@ -106,5 +116,6 @@ class UserPreferences(context: Context) {
         private const val KEY_AUTO_CAPTURE_SCREENSHOTS = "pref_auto_capture_screenshots"
         private const val KEY_AUTO_CAPTURE_WATERMARK_MS = "pref_auto_capture_watermark_ms"
         private const val KEY_ONBOARDING_SEEN = "pref_onboarding_seen"
+        private const val KEY_CRASH_REPORTING = "pref_crash_reporting"
     }
 }
