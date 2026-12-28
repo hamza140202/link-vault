@@ -5,7 +5,7 @@ import com.momostack.app.data.preferences.UserPreferences
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
-import io.sentry.protocol.SentryEvent
+import io.sentry.SentryEvent
 
 /**
  * Crash reporting via Sentry — errors only, privacy-first.
