@@ -16,8 +16,8 @@ android {
         applicationId = "com.momostack.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 33
-        versionName = "1.3.1"
+        versionCode = 34
+        versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -130,6 +130,10 @@ dependencies {
 
     // ML Kit On-Device Text Recognition
     implementation(libs.mlkit.text.recognition)
+
+    // Crash reporting only (errors, no tracing/analytics). Manual init with
+    // PII scrubbing and a user opt-out; see CrashReporting.kt.
+    implementation(libs.sentry.android)
 
     // Testing
     testImplementation(libs.junit)
