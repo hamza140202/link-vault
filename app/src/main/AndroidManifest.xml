@@ -25,6 +25,12 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.MomoStack">
 
+        <!-- Sentry is initialised manually in MomoStackApp (after the crash-report
+             opt-out preference is read), never by its auto-init ContentProvider. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
+
         <!-- Main Launcher & Fallback Share Activity -->
         <activity
             android:name=".ui.MainActivity"
