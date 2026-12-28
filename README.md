@@ -72,10 +72,14 @@ docs/            privacy, backup spec, architecture, release process
 
 ## Privacy
 
-The app collects nothing itself. Two things leave the device and both are disclosed in the app's
-privacy policy at [bilal140202.github.io/momostack/privacy](https://bilal140202.github.io/momostack/privacy/):
-the page you chose to save, and the performance metrics Google ML Kit reports to Google. The
-policy lists every permission and why it exists.
+Three things leave the device, all disclosed in the app's privacy policy at
+[bilal140202.github.io/momostack/privacy](https://bilal140202.github.io/momostack/privacy/):
+the page you chose to save, the performance metrics Google ML Kit reports to Google, and —
+since 1.3.2 — anonymous crash reports sent to [Sentry](https://sentry.io) when the app crashes
+(stack trace, app version, device/OS context; never saved links, notes, or screenshot/OCR
+text, no user identity, no tracing or analytics). Crash reports are on by default and can be
+turned off in Settings > Privacy & Safety > "Send crash reports". The policy lists every
+permission and why it exists.
 
 ## Proprietary dependency, and app stores
 
@@ -92,6 +96,7 @@ free-software app stores:
 ## Contributing
 
 Open an issue before a large change. Keep the privacy posture: no analytics, no ads, no network
-call the privacy policy does not name. Builds must stay warning-free, tests must pass, and any
+call the privacy policy does not name (crash reports via Sentry are the one disclosed
+exception, errors only and opt-out). Builds must stay warning-free, tests must pass, and any
 change to what the app sends or stores updates `docs/PRIVACY.md` and the published policy in the
 same change.

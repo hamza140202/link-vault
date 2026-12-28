@@ -15,7 +15,7 @@ To avoid AI-slop (excessive decorative gradients, floating blur pills, generic d
 ## 1. No MomoStack Server
 - 100% of links, notes, and metadata reside exclusively in the device's private SQLite databases (`link_vault.db` and `screenshot_vault.db`).
 - There is no MomoStack account and no MomoStack server. We never hold a copy of anything you save.
-- No analytics SDK, no advertising SDK, no crash reporter, no advertising identifier.
+- No analytics SDK, no advertising SDK, no advertising identifier. The one exception is crash reporting (next section): errors only, opt-out.
 - Clipboard content is processed entirely in memory on the device and is never transmitted over the network.
 
 ## 1a. What leaves the device, and when
@@ -27,7 +27,10 @@ The app requests the network only in response to an action you take, and those r
 
 These are functional requests for the content you asked to keep. They are still requests to third parties, and this document says so rather than describing them away.
 
-## 1b. Google ML Kit
+## 1b. Crash reports (Sentry, since 1.3.2)
+When the app crashes, an anonymous crash report is sent to Sentry (sentry.io) so the crash can be fixed: the stack trace, app version, and basic device/OS context. Nothing you saved is included — saved links, notes, screenshot/OCR text and clipboard content are scrubbed before sending, no user identity is attached (`sendDefaultPii` off), breadcrumbs are dropped, and there is no performance tracing, session tracking, screenshot or view-hierarchy capture. Crash reports are on by default; turn them off anytime in Settings > Privacy & Safety > "Send crash reports", which stops reporting immediately and on future launches.
+
+## 1c. Google ML Kit
 Text recognition runs entirely on the device using the ML Kit models bundled in the APK; no image or recognised text is uploaded. Google's ML Kit terms state that the SDK sends metrics about its own performance and utilisation to Google, and that apps must tell their users. Those metrics do not include your images or your transcribed text, and we never receive them. The Play Store data safety declaration must reflect this.
 
 ## 2. On-Device OCR & Media Privacy
