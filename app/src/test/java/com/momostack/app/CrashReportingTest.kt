@@ -3,7 +3,7 @@ package com.momostack.app
 import io.sentry.Breadcrumb
 import io.sentry.protocol.Message
 import io.sentry.protocol.Request
-import io.sentry.protocol.SentryEvent
+import io.sentry.SentryEvent
 import io.sentry.protocol.SentryException
 import io.sentry.protocol.User
 import org.junit.Assert.assertEquals
