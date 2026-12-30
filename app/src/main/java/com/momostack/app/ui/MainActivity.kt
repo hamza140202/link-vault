@@ -43,6 +43,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import com.momostack.app.LinkVaultApp
+import com.momostack.app.R
 import com.momostack.app.classifier.AutoClassifier
 import com.momostack.app.data.model.LinkItem
 import com.momostack.app.data.model.ProcessingStatus
@@ -83,6 +89,7 @@ import com.momostack.app.ui.theme.LinkVaultTheme
 import com.momostack.app.ui.theme.Slate400
 import com.momostack.app.ui.theme.Slate500
 import com.momostack.app.ui.viewmodel.VaultViewModel
+import com.momostack.app.update.FlexibleInAppUpdater
 import com.momostack.app.util.UrlExtractor
 import com.momostack.app.worker.EnrichmentScheduler
 import kotlinx.coroutines.Dispatchers
@@ -102,6 +109,11 @@ class MainActivity : ComponentActivity() {
     private val viewModel: VaultViewModel by viewModels()
     private var initialReaderItem by mutableStateOf<LinkItem?>(null)
 
+    // Play Core flexible update: checked on launch (never over onboarding),
+    // downloaded in the background, installed from the restart snackbar.
+    private var updateReadyToRestart by mutableStateOf(false)
+    private lateinit var inAppUpdater: FlexibleInAppUpdater
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -116,6 +128,12 @@ class MainActivity : ComponentActivity() {
         handleShareIntent(intent)
         handleExtraRoute(intent)
 
+        inAppUpdater = FlexibleInAppUpdater(
+            activity = this,
+            hasSeenOnboarding = { LinkVaultApp.instance.userPreferences.hasSeenOnboarding() },
+            onRestartReady = { updateReadyToRestart = true }
+        )
+
         setContent {
             val appearancePrefs by viewModel.appearancePrefs.collectAsState()
             LinkVaultTheme(
@@ -125,10 +143,24 @@ class MainActivity : ComponentActivity() {
                 MainAppScaffold(
                     viewModel = viewModel,
                     initialReaderItem = initialReaderItem,
-                    onClearInitialReaderItem = { initialReaderItem = null }
+                    onClearInitialReaderItem = { initialReaderItem = null },
+                    updateReadyToRestart = updateReadyToRestart,
+                    onRestartToUpdate = { inAppUpdater.completeUpdate() },
+                    onDismissUpdateRestart = { updateReadyToRestart = false },
+                    onOnboardingFinished = { inAppUpdater.checkForUpdate() }
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdater.isInitialized) inAppUpdater.onResume()
+    }
+
+    override fun onPause() {
+        if (::inAppUpdater.isInitialized) inAppUpdater.onPause()
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -296,8 +328,33 @@ class MainActivity : ComponentActivity() {
 fun MainAppScaffold(
     viewModel: VaultViewModel,
     initialReaderItem: LinkItem? = null,
-    onClearInitialReaderItem: () -> Unit = {}
+    onClearInitialReaderItem: () -> Unit = {},
+    updateReadyToRestart: Boolean = false,
+    onRestartToUpdate: () -> Unit = {},
+    onDismissUpdateRestart: () -> Unit = {},
+    onOnboardingFinished: () -> Unit = {}
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val updateDownloadedMessage = stringResource(R.string.update_downloaded)
+    val updateRestartLabel = stringResource(R.string.update_restart)
+
+    // Flexible update finished downloading: offer the restart, never force it.
+    LaunchedEffect(updateReadyToRestart) {
+        if (updateReadyToRestart) {
+            val result = snackbarHostState.showSnackbar(
+                message = updateDownloadedMessage,
+                actionLabel = updateRestartLabel,
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onRestartToUpdate()
+            } else {
+                onDismissUpdateRestart()
+            }
+        }
+    }
+
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var selectedItemForDetail by remember { mutableStateOf<LinkItem?>(null) }
     var selectedItemForOfflineReader by remember { mutableStateOf<LinkItem?>(null) }
@@ -343,6 +400,7 @@ fun MainAppScaffold(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (selectedItemForDetail == null && selectedItemForOfflineReader == null) {
                 MomoBottomNavigationBar(
@@ -410,10 +468,12 @@ fun MainAppScaffold(
                 onDismiss = {
                     LinkVaultApp.instance.userPreferences.setOnboardingSeen(true)
                     showOnboarding = false
+                    onOnboardingFinished()
                 },
                 onSaveFirstLink = {
                     LinkVaultApp.instance.userPreferences.setOnboardingSeen(true)
                     showOnboarding = false
+                    onOnboardingFinished()
                     selectedTab = MainTab.HOME
                     showAddLinkDialog = true
                 }
