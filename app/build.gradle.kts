@@ -16,8 +16,8 @@ android {
         applicationId = "com.momostack.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.3.2"
+        versionCode = 35
+        versionName = "1.3.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -134,6 +134,10 @@ dependencies {
     // Crash reporting only (errors, no tracing/analytics). Manual init with
     // PII scrubbing and a user opt-out; see CrashReporting.kt.
     implementation(libs.sentry.android)
+
+    // Play Core in-app updates (flexible flow): check on launch, download in
+    // the background, restart snackbar when ready. No-op on non-Play installs.
+    implementation(libs.play.app.update)
 
     // Testing
     testImplementation(libs.junit)
